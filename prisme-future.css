@@ -152,9 +152,18 @@ a:hover { text-decoration-thickness: 2px; }
 .media-card .play-chip { background: var(--brand-red); color: #fff; border-radius: 50%; min-width: 3rem; min-height: 3rem; }
 .media-card:is(:hover,:focus-visible) .play-chip { background: #fff; color: var(--brand-red); }
 .media-browse { margin: 0; }
-.media-categories { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 var(--gap); padding: 0; }
-.media-categories > a { display: inline-flex; min-height: 44px; align-items: center; padding: .45rem .8rem; color: var(--brand-navy); border: var(--border-soft); border-radius: 4px; font-size: .9rem; font-weight: 700; }
-.media-categories a:hover { background: var(--brand-navy); color: #fff; text-decoration: none; }
+.media-categories { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: stretch; gap: .5rem; margin: 0 0 var(--gap); }
+.media-categories > a { display: flex; min-width: 0; min-height: 44px; align-items: center; padding: .5rem .75rem; color: var(--brand-navy); background: var(--panel); border: var(--border-soft); border-radius: 4px; font-size: .9375rem; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
+.media-categories a:is(:hover, :focus-visible) { background: var(--brand-navy); color: #fff; text-decoration: none; }
+.media-hub .media-label strong { overflow-wrap: anywhere; }
+.media-hub > p:only-child { grid-column: 1 / -1; }
+
+@media (max-width: 62rem) {
+  .media-categories { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 37rem) {
+  .media-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .gallery-preview { grid-template-columns: 1.3fr 1fr; gap: var(--gap); }
 .gallery-preview a { overflow: hidden; border-radius: 4px; }
@@ -243,6 +252,9 @@ a:hover { text-decoration-thickness: 2px; }
   .cards { grid-template-columns: minmax(0, 1fr); }
   .site-footer .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .section-head { align-items: flex-start; }
+}
+@media (min-width: 37.01rem) and (max-width: 56rem) {
+  .cards.media-hub { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 31rem) {
   .form-fields { grid-template-columns: minmax(0,1fr); }
