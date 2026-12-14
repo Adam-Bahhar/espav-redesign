@@ -97,6 +97,7 @@ if (categoryPicker) {
 const viewer = document.querySelector('#viewer');
 const view = viewer.querySelector('.viewer-content');
 const viewerTitle = viewer.querySelector('#viewer-label');
+const isPrisme = document.documentElement.dataset.theme === 'prisme';
 viewer.querySelector('.close').addEventListener('click', () => viewer.close());
 viewer.addEventListener('close', () => {
   view.replaceChildren();
@@ -121,7 +122,7 @@ for (const link of document.querySelectorAll('[data-video-link]')) {
     event.preventDefault();
 
     const player = document.createElement('iframe');
-    player.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1';
+    player.src = 'https://www.youtube-nocookie.com/embed/' + id + (isPrisme ? '?autoplay=1&playsinline=1&fs=1' : '?autoplay=1');
     player.title = 'Lecteur vidéo ESPAV';
     player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
     player.allowFullscreen = true;
@@ -135,6 +136,36 @@ for (const link of document.querySelectorAll('[data-video-link]')) {
     const actions = document.createElement('div');
     actions.className = 'player-actions';
     actions.append(external);
+    if (isPrisme && document.fullscreenEnabled && stage.requestFullscreen) {
+      const fullscreen = document.createElement('button');
+      fullscreen.type = 'button';
+      fullscreen.className = 'player-fullscreen';
+      fullscreen.textContent = 'Plein écran';
+      fullscreen.setAttribute('aria-label', fullscreen.textContent);
+      const exit = document.createElement('button');
+      exit.type = 'button';
+      exit.className = 'player-fullscreen player-fullscreen-exit';
+      exit.textContent = 'Quitter le plein écran';
+      exit.setAttribute('aria-label', exit.textContent);
+      const help = document.createElement('p');
+      help.className = 'player-help';
+      help.setAttribute('role', 'status');
+      fullscreen.addEventListener('click', async () => {
+        help.textContent = '';
+        try {
+          await stage.requestFullscreen();
+          exit.focus();
+        } catch {
+          help.textContent = 'Utilisez le bouton plein écran du lecteur vidéo.';
+        }
+      });
+      exit.addEventListener('click', () => {
+        document.exitFullscreen().then(() => fullscreen.focus()).catch(() => {});
+      });
+      stage.prepend(exit);
+      actions.prepend(fullscreen);
+      actions.append(help);
+    }
     viewerTitle.textContent = link.querySelector('strong').textContent;
     viewerTitle.dir = 'auto';
     viewer.dataset.kind = 'video';
